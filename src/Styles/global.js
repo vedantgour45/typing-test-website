@@ -19,8 +19,8 @@ export const GlobalStyle = createGlobalStyle`
         display: flex;
         flex-direction: column;
         min-height: 100vh;
-        gap: 1.5rem;
-        padding: 2rem 5%;
+        gap: 1.2rem;
+        padding: 1rem 5%;
         width: 100vw;
         align-items: center;
         text-align: center;
@@ -105,14 +105,109 @@ export const GlobalStyle = createGlobalStyle`
     .upper-menu {
         display: flex;
         width: 100%;
-        margin: 0 auto;
         justify-content: space-between;
         align-items: center;
-        font-size: 1.2rem;
-        padding: 1rem 0;
-        font-weight: 500;
-        border-bottom: 2px solid ${({ theme }) => theme.typeBoxText};
+        padding: 1rem ;
+        background: rgba(255, 255, 255, 0.02);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        border: 1px solid ${({ theme }) => theme.typeBoxText}20;
         margin-bottom: 2rem;
+    }
+
+    .left-menu, .right-menu {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+    }
+
+    .center-menu {
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+        background: rgba(0,0,0,0.05);
+        padding: 0.5rem 1.5rem;
+        border-radius: 50px;
+    }
+
+    .modes-group {
+        display: flex;
+        gap: 1rem;
+    }
+
+    .mode-icon {
+        padding: 8px;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        opacity: 0.5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .mode-icon:hover {
+        opacity: 0.8;
+        background: rgba(255,255,255,0.05);
+    }
+
+    .mode-icon.active {
+        opacity: 1;
+        background: ${({ theme }) => theme.typeBoxText};
+        color: ${({ theme }) => theme.background};
+        box-shadow: 0 4px 12px ${({ theme }) => theme.typeBoxText}40;
+    }
+
+    .separator {
+        width: 2px;
+        height: 25px;
+        background: ${({ theme }) => theme.typeBoxText}30;
+    }
+
+    .sub-modes {
+        display: flex;
+        gap: 1.5rem;
+    }
+
+    .time-modes, .word-modes {
+        display: flex;
+        gap: 1rem;
+    }
+
+    .sub-mode {
+        font-size: 1rem;
+        font-weight: 700;
+        cursor: pointer;
+        opacity: 0.4;
+        transition: all 0.2s ease;
+        padding: 4px 8px;
+        border-radius: 8px;
+    }
+
+    .sub-mode.active {
+        opacity: 1;
+        color: ${({ theme }) => theme.typeBoxText};
+    }
+
+    .sub-mode:hover {
+        opacity: 0.8;
+    }
+
+    .difficulty-toggle {
+        padding: 8px 15px;
+        border-radius: 12px;
+        border: 1px solid ${({ theme }) => theme.typeBoxText}40;
+        transition: all 0.3s ease;
+        color: ${({ theme }) => theme.typeBoxText};
+        opacity: 0.6;
+    }
+
+    .difficulty-toggle.active {
+        opacity: 1;
+        background: #ff4d4d20;
+        border-color: #ff4d4d;
+        color: #ff4d4d;
+        box-shadow: 0 0 15px #ff4d4d30;
     }
 
     .counter {
@@ -168,7 +263,7 @@ export const GlobalStyle = createGlobalStyle`
         width: 100%;
         display: flex;
         justify-content: space-between;
-        margin: 2rem auto 0;
+        margin: 1rem auto 0;
         align-items: center;
     }
 
@@ -176,7 +271,7 @@ export const GlobalStyle = createGlobalStyle`
         display: flex;
         align-items: center;
         gap: 1rem;
-        width: 20%;
+        width: fit-content;
     }
 
     .heading {
@@ -507,6 +602,77 @@ export const GlobalStyle = createGlobalStyle`
         }
     }
 
+    .results-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 1.5rem;
+        width: 100%;
+        margin-top: 2rem;
+    }
+
+    .result-card {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        border: 1px solid ${({ theme }) => theme.typeBoxText}20;
+        border-radius: 16px;
+        padding: 1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.8rem;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .result-card:hover {
+        transform: translateY(-3px);
+        background: rgba(255, 255, 255, 0.08);
+        border-color: ${({ theme }) => theme.typeBoxText}40;
+    }
+
+    .result-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 3px;
+        height: 100%;
+        background: ${({ theme }) => theme.typeBoxText};
+    }
+
+    .result-card .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .result-card .wpm-badge {
+        font-size: 1.6rem;
+        font-weight: 900;
+        color: ${({ theme }) => theme.typeBoxText};
+    }
+
+    .result-card .acc-badge {
+        font-weight: 700;
+        font-size: 0.9rem;
+        background: ${({ theme }) => theme.typeBoxText}15;
+        color: ${({ theme }) => theme.typeBoxText};
+        padding: 2px 10px;
+        border-radius: 50px;
+    }
+
+    .result-card .card-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.75rem;
+        opacity: 0.5;
+        margin-top: 0.2rem;
+        border-top: 1px solid rgba(255,255,255,0.05);
+        padding-top: 0.6rem;
+    }
+
+
     .login-page-container {
         display: flex;
         justify-content: center;
@@ -585,9 +751,8 @@ export const GlobalStyle = createGlobalStyle`
 
     .user-profile {
         backdrop-filter: blur(10px);
-        background: rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.03);
         color: ${({ theme }) => theme.textColor};
-        border: 1px solid ${({ theme }) => theme.typeBoxText};
     }
 
     // Media Quries

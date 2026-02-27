@@ -10,6 +10,8 @@ import {
   Legend,
 } from "chart.js";
 import { Bar } from "react-chartjs-2";
+import { Tooltip as MuiTooltip } from "@mui/material";
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 
 ChartJS.register(
   CategoryScale,
@@ -41,13 +43,11 @@ const Insights = ({ data }) => {
   };
 
   const getAccuracyMessage = (acc) => {
-    if (acc >= 98) return "Incredible Precision!";
-    if (acc >= 95) return "Very Accurate";
-    if (acc >= 90) return "Good, but focus on fewer errors.";
-    return "Try slowing down to improve accuracy.";
+    if (acc >= 95) return "Incredible!";
+    if (acc >= 90) return "Very Accurate";
+    return "Keep practicing!";
   };
 
-  // Group WPM into bins for a bar chart
   const bins = { "< 30": 0, "30-50": 0, "50-75": 0, "75-100": 0, "> 100": 0 };
   wpmArr.forEach((w) => {
     if (w < 30) bins["< 30"]++;
@@ -61,7 +61,7 @@ const Insights = ({ data }) => {
     labels: Object.keys(bins),
     datasets: [
       {
-        label: "Number of Tests",
+        label: "Tests",
         data: Object.values(bins),
         backgroundColor: `${theme.typeBoxText}CC`,
         borderColor: theme.typeBoxText,
@@ -80,63 +80,90 @@ const Insights = ({ data }) => {
         display: true,
         text: 'WPM Distribution',
         color: theme.textColor,
-        font: { size: 16, family: "'Inter', sans-serif" }
+        font: { size: 16, family: "'Inter', sans-serif", weight: 'bold' }
       }
     },
     scales: {
-      y: { ticks: { stepSize: 1, color: theme.textColor }, grid: { display: false } },
-      x: { ticks: { color: theme.textColor }, grid: { display: false } }
+      y: { ticks: { stepSize: 1, color: theme.textColor, font: { size: 11 } }, grid: { display: false } },
+      x: { ticks: { color: theme.textColor, font: { size: 11 } }, grid: { display: false } }
     }
   };
 
+  const cardStyle = {
+    backgroundColor: 'rgba(255, 255, 255, 0.04)',
+    backdropFilter: 'blur(10px)',
+    border: `1px solid ${theme.typeBoxText}15`,
+    borderRadius: '24px',
+    padding: '2.2rem', // Increased padding
+    width: '100%',
+    display: 'flex',
+    flexDirection: 'column',
+    boxShadow: '0 8px 32px rgba(0, 0, 0, 0.05)'
+  };
+
+  const statBoxStyle = {
+    padding: '1.5rem', // Increased padding
+    background: 'rgba(0,0,0,0.02)',
+    borderRadius: '20px',
+    borderBottom: `4px solid ${theme.typeBoxText}`, // Switched to borderBottom for better centering look
+    flex: 1,
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center', // Centered horizontally
+    justifyContent: 'center',
+    textAlign: 'center'
+  };
+
   return (
-    <div style={{
-      display: 'flex',
-      flexDirection: 'column',
-      gap: '2rem',
-      backgroundColor: 'rgba(255, 255, 255, 0.05)',
-      backdropFilter: 'blur(10px)',
-      border: `1px solid rgba(255, 255, 255, 0.1)`,
-      borderRadius: '20px',
-      padding: '2rem',
-      margin: '2rem auto',
-      width: '100%',
-      boxShadow: '0 8px 32px rgba(0, 0, 0, 0.05)'
-    }}>
-      <h2 style={{ margin: 0, textAlign: 'left', color: theme.textColor, opacity: 0.9 }}>
-        Performance Insights
-      </h2>
-      
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1.5rem' }}>
-        <div style={{ padding: '1.5rem', background: 'rgba(0,0,0,0.03)', borderRadius: '15px', borderLeft: `6px solid ${theme.typeBoxText}` }}>
-          <div style={{ fontSize: '0.9rem', opacity: 0.6 }}>Current Rank</div>
-          <div style={{ fontSize: '1.5rem', fontWeight: 800, marginTop: '5px', color: theme.textColor }}>{getRank(avgWpm)}</div>
-        </div>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', width: '100%' }}>
+      {/* Row 1: Current Rank, Total Tests, Avg Speed */}
+      <div style={cardStyle}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1.5rem' }}>
+          <div style={statBoxStyle}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', fontSize: '0.9rem', opacity: 0.6, width: '100%' }}>
+              Current Rank
+              <MuiTooltip title={<div style={{ padding: '5px' }}>• Master: 100+ | • Pro: 75+ | • Fast: 50+ | • Avg: 30+</div>} arrow placement="top">
+                <InfoOutlinedIcon style={{ fontSize: '1rem', cursor: 'help' }} />
+              </MuiTooltip>
+            </div>
+            <div style={{ fontSize: '1.5rem', fontWeight: 900, marginTop: '10px', color: theme.textColor }}>{getRank(avgWpm)}</div>
+          </div>
 
-        <div style={{ padding: '1.5rem', background: 'rgba(0,0,0,0.03)', borderRadius: '15px', borderLeft: `6px solid ${theme.typeBoxText}` }}>
-          <div style={{ fontSize: '0.9rem', opacity: 0.6 }}>Total Tests</div>
-          <div style={{ fontSize: '2rem', fontWeight: 800, marginTop: '5px', color: theme.typeBoxText }}>{data.length}</div>
-        </div>
+          <div style={statBoxStyle}>
+            <div style={{ fontSize: '0.9rem', opacity: 0.6 }}>Total Tests</div>
+            <div style={{ fontSize: '2.2rem', fontWeight: 900, marginTop: '5px', color: theme.typeBoxText }}>{data.length}</div>
+          </div>
 
-        <div style={{ padding: '1.5rem', background: 'rgba(0,0,0,0.03)', borderRadius: '15px', borderLeft: `6px solid ${theme.typeBoxText}` }}>
-          <div style={{ fontSize: '0.9rem', opacity: 0.6 }}>Avg Typing Speed</div>
-          <div style={{ fontSize: '2rem', fontWeight: 800, marginTop: '5px', color: theme.typeBoxText }}>{avgWpm} <span style={{fontSize: '1rem', color: theme.textColor}}>WPM</span></div>
-        </div>
-
-        <div style={{ padding: '1.5rem', background: 'rgba(0,0,0,0.03)', borderRadius: '15px', borderLeft: `6px solid ${theme.typeBoxText}` }}>
-          <div style={{ fontSize: '0.9rem', opacity: 0.6 }}>Top Speed</div>
-          <div style={{ fontSize: '2rem', fontWeight: 800, marginTop: '5px', color: theme.typeBoxText }}>{maxWpm} <span style={{fontSize: '1rem', color: theme.textColor}}>WPM</span></div>
-        </div>
-
-        <div style={{ padding: '1.5rem', background: 'rgba(0,0,0,0.03)', borderRadius: '15px', borderLeft: `6px solid ${theme.typeBoxText}` }}>
-          <div style={{ fontSize: '0.9rem', opacity: 0.6 }}>Average Accuracy</div>
-          <div style={{ fontSize: '2rem', fontWeight: 800, marginTop: '5px', color: theme.typeBoxText }}>{avgAcc}<span style={{fontSize: '1rem', color: theme.textColor}}>%</span></div>
-          <div style={{ fontSize: '0.8rem', marginTop: '5px', opacity: 0.7 }}>{getAccuracyMessage(avgAcc)}</div>
+          <div style={statBoxStyle}>
+            <div style={{ fontSize: '0.9rem', opacity: 0.6 }}>Average Speed</div>
+            <div style={{ fontSize: '2.2rem', fontWeight: 900, marginTop: '5px', color: theme.typeBoxText }}>{avgWpm} <span style={{fontSize: '1rem', color: theme.textColor, fontWeight: 700}}>WPM</span></div>
+          </div>
         </div>
       </div>
 
-      <div style={{ marginTop: '1rem', width: '100%', maxWidth: '600px', margin: '0 auto', height: '250px' }}>
-        <Bar data={barData} options={barOptions} />
+      {/* Row 2: Top Speed, Avg Accuracy + Bar Graph */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(300px, 1fr) 2fr', gap: '1.5rem', width: '100%' }}>
+        {/* Left Col: Stat Boxes */}
+        <div style={cardStyle}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', height: '100%', justifyContent: 'center' }}>
+                <div style={statBoxStyle}>
+                    <div style={{ fontSize: '0.9rem', opacity: 0.6 }}>Top Speed</div>
+                    <div style={{ fontSize: '2.2rem', fontWeight: 900, marginTop: '5px', color: theme.typeBoxText }}>{maxWpm} <span style={{fontSize: '1.2rem', color: theme.textColor, fontWeight: 700}}>WPM</span></div>
+                </div>
+                <div style={statBoxStyle}>
+                    <div style={{ fontSize: '0.9rem', opacity: 0.6 }}>Average Accuracy</div>
+                    <div style={{ fontSize: '2.2rem', fontWeight: 900, marginTop: '5px', color: theme.typeBoxText }}>{avgAcc}<span style={{fontSize: '1.2rem', color: theme.textColor, fontWeight: 700}}>%</span></div>
+                    <div style={{ fontSize: '0.85rem', marginTop: '6px', opacity: 0.6, fontWeight: 700 }}>{getAccuracyMessage(avgAcc)}</div>
+                </div>
+            </div>
+        </div>
+
+        {/* Right Col: Bar Graph */}
+        <div style={cardStyle}>
+          <div style={{ width: '100%', height: '280px' }}>
+            <Bar data={barData} options={barOptions} />
+          </div>
+        </div>
       </div>
     </div>
   );

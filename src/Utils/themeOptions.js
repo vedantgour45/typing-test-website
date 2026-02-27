@@ -48,11 +48,11 @@ export const minimalistGray = {
 };
 
 export const themeOptions = [
-  { label: "Orange Off-White", value: orangeOffWhite },
-  { label: "Dark Orange", value: darkOrange },
-  { label: "Ocean Blue", value: oceanBlue },
-  { label: "Dark Ocean", value: darkOcean },
-  { label: "Forest Green", value: forestGreen },
-  { label: "Cyberpunk", value: cyberpunk },
-  { label: "Minimalist Gray", value: minimalistGray },
+  { label: "Amber Dusk", value: orangeOffWhite },
+  { label: "Burnt Ember", value: darkOrange },
+  { label: "Azure Breeze", value: oceanBlue },
+  { label: "Midnight Tide", value: darkOcean },
+  { label: "Evergreen Mist", value: forestGreen },
+  { label: "Neon Pulse", value: cyberpunk },
+  { label: "Slate Minimal", value: minimalistGray },
 ];

@@ -4,7 +4,7 @@ import AuthForm from "../Components/AuthForm";
 import { useTheme } from "../Context/ThemeContext";
 import GoogleButton from "react-google-button";
 import { signInWithPopup, GoogleAuthProvider } from "firebase/auth";
-import { auth } from "../firebaseConfig";
+import { auth, db } from "../firebaseConfig";
 import { toast } from "react-toastify";
 import errorMapping from "../Utils/errorMapping";
 import { useAuthState } from "react-firebase-hooks/auth";
@@ -15,7 +15,6 @@ const LoginPage = () => {
   const navigate = useNavigate();
   const [user, loading] = useAuthState(auth);
 
-  // Forced Off-White & Orange Theme for Login Screen
   const loginTheme = {
     background: "#fcfaf8",
     textColor: "#2a2825",
@@ -32,7 +31,23 @@ const LoginPage = () => {
 
   const handleGoogleSignIn = () => {
     signInWithPopup(auth, googleProvider)
-      .then((res) => {
+      .then(async (res) => {
+        // Ensure user document exists for Google Sign In
+        const { uid, displayName, email } = res.user;
+        const userRef = db.collection("Users").doc(uid);
+        const doc = await userRef.get();
+        
+        if (!doc.exists) {
+            await userRef.set({
+                displayName: displayName || email.split('@')[0],
+                email: email,
+                xp: 0,
+                level: 1,
+                totalTests: 0,
+                createdAt: new Date()
+            }, { merge: true });
+        }
+
         toast.success("Signed In Successfully 🥳", {
           position: "top-center",
           autoClose: 3000,
@@ -54,7 +69,8 @@ const LoginPage = () => {
           background: 'rgba(255, 255, 255, 0.8)', 
           backdropFilter: 'blur(20px)', 
           border: `1px solid ${loginTheme.typeBoxText}40`,
-          boxShadow: `0 12px 40px rgba(255, 123, 0, 0.08)`
+          boxShadow: `0 12px 40px rgba(255, 123, 0, 0.08)`,
+          width: '500px' // Slightly bigger width for better UI
         }}>
         <div className="login-header">
           <Typography variant="h4" style={{ fontWeight: 800, color: loginTheme.typeBoxText }}>

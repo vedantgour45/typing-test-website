@@ -28,6 +28,7 @@ const AccountCircle = () => {
           autoClose: 3000,
           className: "toast-message",
         });
+        navigate("/");
       })
       .catch((err) => {
         toast.error("Something Went Wrong, Try Again!", {
@@ -55,14 +56,19 @@ const AccountCircle = () => {
             <Avatar 
                 src={getProfileImage()}
                 onClick={handleProfileClick}
-                style={{
+                sx={{
                   cursor: "pointer",
                   color: theme.background,
                   backgroundColor: theme.typeBoxText,
                   width: '45px',
                   height: '45px',
                   marginRight: '0.5rem',
-                  border: `2px solid ${theme.typeBoxText}`
+                  border: `2px solid ${theme.typeBoxText}`,
+                  transition: 'all 0.3s ease',
+                  '&:hover': {
+                      transform: 'scale(1.1)',
+                      boxShadow: `0 0 15px ${theme.typeBoxText}40`
+                  }
                 }}
             />
         </span>

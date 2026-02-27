@@ -1,18 +1,30 @@
 import React, { useState } from "react";
-import { auth } from "../firebaseConfig";
+import { auth, db } from "../firebaseConfig";
 import { toast } from "react-toastify";
 import errorMapping from "../Utils/errorMapping";
+import { IconButton, InputAdornment } from "@mui/material";
+import Visibility from '@mui/icons-material/Visibility';
+import VisibilityOff from '@mui/icons-material/VisibilityOff';
 
 const AuthForm = ({ isLogin, loginTheme }) => {
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   
   const [errors, setErrors] = useState({});
 
   const validateForm = () => {
     let tempErrors = {};
     let isValid = true;
+
+    // Name validation (only for Signup)
+    if (!isLogin && !name) {
+      tempErrors.name = "Public name is required";
+      isValid = false;
+    }
 
     // Email validation
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -77,11 +89,22 @@ const AuthForm = ({ isLogin, loginTheme }) => {
       auth
         .createUserWithEmailAndPassword(email, password)
         .then((res) => {
-          toast.success("User Created Successfully 🥳", {
-            position: "top-center",
-            autoClose: 3000,
-            className: "toast-message",
-          });
+            // Create user profile in Firestore
+            const { uid } = res.user;
+            db.collection("Users").doc(uid).set({
+                displayName: name,
+                email: email,
+                xp: 0,
+                level: 1,
+                totalTests: 0,
+                createdAt: new Date()
+            }, { merge: true }).then(() => {
+                toast.success("Account Created Successfully 🥳", {
+                    position: "top-center",
+                    autoClose: 3000,
+                    className: "toast-message",
+                });
+            });
         })
         .catch((err) => {
           toast.error(errorMapping[err.code] || "Some Error Occured", {
@@ -95,14 +118,16 @@ const AuthForm = ({ isLogin, loginTheme }) => {
 
   const inputStyle = {
     padding: '12px 14px',
+    paddingRight: '45px', // Space for the eye icon
     borderRadius: '12px',
-    border: `1.5px solid rgba(0, 0, 0, 0.1)`, // Visible slight outline
+    border: `1.5px solid rgba(0, 0, 0, 0.1)`, 
     background: 'rgba(255, 255, 255, 0.5)',
     boxShadow: 'inset 0 1px 3px rgba(0, 0, 0, 0.05)',
     color: loginTheme.textColor,
     fontSize: '1rem',
     outline: 'none',
-    transition: 'all 0.2s ease'
+    transition: 'all 0.2s ease',
+    width: '100%'
   };
 
   const labelStyle = { 
@@ -115,6 +140,30 @@ const AuthForm = ({ isLogin, loginTheme }) => {
 
   return (
     <form onSubmit={handleSubmit} className="auth-form" style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
+      
+      {!isLogin && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', animation: 'fadeIn 0.2s ease-out' }}>
+            <label style={labelStyle}>Public Name</label>
+            <input
+                type="text"
+                placeholder="How should others see you?"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                onFocus={(e) => {
+                    e.target.style.borderColor = loginTheme.typeBoxText;
+                    e.target.style.background = '#fff';
+                    handleInputFocus('name');
+                }}
+                onBlur={(e) => {
+                    e.target.style.borderColor = 'rgba(0, 0, 0, 0.1)';
+                    e.target.style.background = 'rgba(255, 255, 255, 0.5)';
+                }}
+                style={{...inputStyle, borderRadius: '5rem', borderColor: errors.name ? '#ff4d4d' : 'rgba(0, 0, 0, 0.1)', paddingRight: '14px'}}
+            />
+            {errors.name && <span style={{ color: '#ff4d4d', fontSize: '0.8rem', marginLeft: '2px', fontWeight: 600 }}>{errors.name}</span>}
+        </div>
+      )}
+
       <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
         <label style={labelStyle}>Email Address</label>
         <input
@@ -131,51 +180,81 @@ const AuthForm = ({ isLogin, loginTheme }) => {
             e.target.style.borderColor = 'rgba(0, 0, 0, 0.1)';
             e.target.style.background = 'rgba(255, 255, 255, 0.5)';
           }}
-          style={{...inputStyle, borderRadius: '5rem', borderColor: errors.email ? '#ff4d4d' : 'rgba(0, 0, 0, 0.1)'}}
+          style={{...inputStyle, borderRadius: '5rem', borderColor: errors.email ? '#ff4d4d' : 'rgba(0, 0, 0, 0.1)', paddingRight: '14px'}}
         />
         {errors.email && <span style={{ color: '#ff4d4d', fontSize: '0.8rem', marginLeft: '2px', fontWeight: 600 }}>{errors.email}</span>}
       </div>
       
       <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
         <label style={labelStyle}>Password</label>
-        <input
-          type="password"
-          placeholder="Enter your password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          onFocus={(e) => {
-            e.target.style.borderColor = loginTheme.typeBoxText;
-            e.target.style.background = '#fff';
-            handleInputFocus('password');
-          }}
-          onBlur={(e) => {
-            e.target.style.borderColor = 'rgba(0, 0, 0, 0.1)';
-            e.target.style.background = 'rgba(255, 255, 255, 0.5)';
-          }}
-          style={{...inputStyle, borderRadius: '5rem', borderColor: errors.password ? '#ff4d4d' : 'rgba(0, 0, 0, 0.1)'}}
-        />
+        <div style={{ position: 'relative', width: '100%' }}>
+            <input
+                type={showPassword ? "text" : "password"}
+                placeholder="Enter your password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                onFocus={(e) => {
+                    e.target.style.borderColor = loginTheme.typeBoxText;
+                    e.target.style.background = '#fff';
+                    handleInputFocus('password');
+                }}
+                onBlur={(e) => {
+                    e.target.style.borderColor = 'rgba(0, 0, 0, 0.1)';
+                    e.target.style.background = 'rgba(255, 255, 255, 0.5)';
+                }}
+                style={{...inputStyle, borderRadius: '5rem', borderColor: errors.password ? '#ff4d4d' : 'rgba(0, 0, 0, 0.1)'}}
+            />
+            <IconButton
+                onClick={() => setShowPassword(!showPassword)}
+                style={{
+                    position: 'absolute',
+                    right: '8px',
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    color: 'rgba(0,0,0,0.5)'
+                }}
+                size="small"
+            >
+                {showPassword ? <VisibilityOff fontSize="small" /> : <Visibility fontSize="small" />}
+            </IconButton>
+        </div>
         {errors.password && <span style={{ color: '#ff4d4d', fontSize: '0.8rem', marginLeft: '2px', fontWeight: 600 }}>{errors.password}</span>}
       </div>
 
       {!isLogin && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', animation: 'fadeIn 0.2s ease-out' }}>
           <label style={labelStyle}>Confirm Password</label>
-          <input
-            type="password"
-            placeholder="Confirm your password"
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            onFocus={(e) => {
-              e.target.style.borderColor = loginTheme.typeBoxText;
-              e.target.style.background = '#fff';
-              handleInputFocus('confirmPassword');
-            }}
-            onBlur={(e) => {
-              e.target.style.borderColor = 'rgba(0, 0, 0, 0.1)';
-              e.target.style.background = 'rgba(255, 255, 255, 0.5)';
-            }}
-            style={{...inputStyle, borderRadius: '5rem', borderColor: errors.confirmPassword ? '#ff4d4d' : 'rgba(0, 0, 0, 0.1)'}}
-          />
+          <div style={{ position: 'relative', width: '100%' }}>
+              <input
+                type={showConfirmPassword ? "text" : "password"}
+                placeholder="Confirm your password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                onFocus={(e) => {
+                  e.target.style.borderColor = loginTheme.typeBoxText;
+                  e.target.style.background = '#fff';
+                  handleInputFocus('confirmPassword');
+                }}
+                onBlur={(e) => {
+                  e.target.style.borderColor = 'rgba(0, 0, 0, 0.1)';
+                  e.target.style.background = 'rgba(255, 255, 255, 0.5)';
+                }}
+                style={{...inputStyle, borderRadius: '5rem', borderColor: errors.confirmPassword ? '#ff4d4d' : 'rgba(0, 0, 0, 0.1)'}}
+              />
+              <IconButton
+                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                style={{
+                    position: 'absolute',
+                    right: '8px',
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    color: 'rgba(0,0,0,0.5)'
+                }}
+                size="small"
+              >
+                  {showConfirmPassword ? <VisibilityOff fontSize="small" /> : <Visibility fontSize="small" />}
+              </IconButton>
+          </div>
           {errors.confirmPassword && <span style={{ color: '#ff4d4d', fontSize: '0.8rem', marginLeft: '2px', fontWeight: 600 }}>{errors.confirmPassword}</span>}
         </div>
       )}
@@ -189,7 +268,7 @@ const AuthForm = ({ isLogin, loginTheme }) => {
           fontSize: '1rem',
           borderRadius: '5rem',
           backgroundColor: loginTheme.typeBoxText,
-          color: (loginTheme.background === '#fcfaf8' ? '#fff' : loginTheme.background), // Ensure contrast
+          color: (loginTheme.background === '#fcfaf8' ? '#fff' : loginTheme.background),
           border: 'none',
           boxShadow: `0 4px 12px ${loginTheme.typeBoxText}40`
         }}
