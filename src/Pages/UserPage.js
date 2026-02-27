@@ -6,6 +6,7 @@ import { CircularProgress } from "@mui/material";
 import TableUserData from "../Components/TableUserData";
 import Graph from "../Components/Graph";
 import UserInfo from "./../Components/UserInfo";
+import Insights from "../Components/Insights";
 import { Link } from "react-router-dom";
 import { useTheme } from "../Context/ThemeContext";
 import motivationalQuotes from "../Utils/motivationQuotes";
@@ -55,7 +56,7 @@ const UserPage = () => {
   if (loading || dataLoading) {
     return (
       <div className="center-of-screen">
-        <CircularProgress size={"15%"} style={{color: theme.textColor}}/>
+        <CircularProgress size={"15%"} style={{color: theme.typeBoxText}}/>
       </div>
     );
   }
@@ -74,18 +75,20 @@ const UserPage = () => {
   return (
     <div className="canvas">
       <UserInfo data={data} totalTests={data.length} />
-      <div className="motivation-quote">
-        Remember : &nbsp;
-        {
-          motivationalQuotes[
-            Math.floor(Math.random() * motivationalQuotes.length)
-          ]
-        }
-      </div>
+
+      <Insights data={data} />
       <div className="graph-user-page">
         <Graph graphData={graphData} />
       </div>
       <TableUserData data={data} />
+      <div className="motivation-quote">
+        <b>Remember:</b>
+        "{
+          motivationalQuotes[
+            Math.floor(Math.random() * motivationalQuotes.length)
+          ]
+        }"
+      </div>
     </div>
   );
 };

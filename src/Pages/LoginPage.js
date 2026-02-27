@@ -1,0 +1,117 @@
+import React, { useState, useEffect } from "react";
+import { Box, Typography } from "@mui/material";
+import AuthForm from "../Components/AuthForm";
+import { useTheme } from "../Context/ThemeContext";
+import GoogleButton from "react-google-button";
+import { signInWithPopup, GoogleAuthProvider } from "firebase/auth";
+import { auth } from "../firebaseConfig";
+import { toast } from "react-toastify";
+import errorMapping from "../Utils/errorMapping";
+import { useAuthState } from "react-firebase-hooks/auth";
+import { useNavigate } from "react-router-dom";
+
+const LoginPage = () => {
+  const [isLogin, setIsLogin] = useState(true);
+  const navigate = useNavigate();
+  const [user, loading] = useAuthState(auth);
+
+  // Forced Off-White & Orange Theme for Login Screen
+  const loginTheme = {
+    background: "#fcfaf8",
+    textColor: "#2a2825",
+    typeBoxText: "#ff7b00"
+  };
+
+  useEffect(() => {
+    if (!loading && user) {
+      navigate("/home");
+    }
+  }, [user, loading, navigate]);
+
+  const googleProvider = new GoogleAuthProvider();
+
+  const handleGoogleSignIn = () => {
+    signInWithPopup(auth, googleProvider)
+      .then((res) => {
+        toast.success("Signed In Successfully 🥳", {
+          position: "top-center",
+          autoClose: 3000,
+          className: "toast-message",
+        });
+      })
+      .catch((err) => {
+        toast.error(errorMapping[err.code] || "Some Error Occured", {
+          position: "top-center",
+          autoClose: 3000,
+          className: "toast-message",
+        });
+      });
+  };
+
+  return (
+    <div className="login-page-container" style={{ background: loginTheme.background, color: loginTheme.textColor }}>
+      <div className="login-card" style={{ 
+          background: 'rgba(255, 255, 255, 0.8)', 
+          backdropFilter: 'blur(20px)', 
+          border: `1px solid ${loginTheme.typeBoxText}40`,
+          boxShadow: `0 12px 40px rgba(255, 123, 0, 0.08)`
+        }}>
+        <div className="login-header">
+          <Typography variant="h4" style={{ fontWeight: 800, color: loginTheme.typeBoxText }}>
+            Welcome to TypeFlow
+          </Typography>
+          <Typography variant="subtitle1" style={{ opacity: 0.8, color: loginTheme.textColor }}>
+            Elevate your typing skills to the next level
+          </Typography>
+        </div>
+
+        <div className="toggle-buttons" style={{ background: 'rgba(0,0,0,0.05)' }}>
+          <button 
+            className={`toggle-btn ${isLogin ? 'active' : ''}`} 
+            onClick={() => setIsLogin(true)}
+            style={{ 
+              color: isLogin ? loginTheme.background : loginTheme.textColor,
+              backgroundColor: isLogin ? loginTheme.typeBoxText : 'transparent',
+              borderColor: loginTheme.typeBoxText
+            }}
+          >
+            Login
+          </button>
+          <button 
+            className={`toggle-btn ${!isLogin ? 'active' : ''}`} 
+            onClick={() => setIsLogin(false)}
+            style={{ 
+              color: !isLogin ? loginTheme.background : loginTheme.textColor,
+              backgroundColor: !isLogin ? loginTheme.typeBoxText : 'transparent',
+              borderColor: loginTheme.typeBoxText
+            }}
+          >
+            Sign Up
+          </button>
+        </div>
+
+        <div className="form-container">
+          <AuthForm isLogin={isLogin} loginTheme={loginTheme} />
+        </div>
+
+        <Box className="google-signin-box">
+          <span className="or-divider" style={{ color: loginTheme.textColor }}>- OR -</span>
+          <GoogleButton
+            onClick={handleGoogleSignIn}
+            type="light"
+            className="google-btn-custom"
+            style={{
+              borderRadius: '5rem',
+              overflow: 'hidden',
+              marginTop: '0.5rem',
+              border: `1px solid ${loginTheme.typeBoxText}`,
+              boxShadow: `0 4px 12px ${loginTheme.typeBoxText}40`
+            }}
+          />
+        </Box>
+      </div>
+    </div>
+  );
+};
+
+export default LoginPage;

@@ -12,8 +12,8 @@ import React from "react";
 const TableUserData = ({ data }) => {
   return (
     <div className="table">
-      <TableContainer>
-        <Table>
+      <TableContainer style={{ maxHeight: '450px' }}>
+        <Table stickyHeader>
           <TableHead>
             <TableRow>
               <TableCell>WPM</TableCell>
