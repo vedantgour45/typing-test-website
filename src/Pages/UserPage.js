@@ -47,7 +47,7 @@ const UserPage = () => {
   if (loading || dataLoading) {
     return (
       <div className="center-of-screen">
-        <CircularProgress size={"5rem"} style={{color: theme.typeBoxText}}/>
+        <CircularProgress size={"5rem"} style={{ color: theme.typeBoxText }} />
       </div>
     );
   }
@@ -55,10 +55,27 @@ const UserPage = () => {
   if (!loading && !dataLoading && data.length === 0) {
     return (
       <div className="center-of-screen">
-        <div style={{ color: theme.textColor, marginBottom: '2rem', fontSize: '1.5rem', fontWeight: 600 }}>
-            Take some tests then come back!!
+        <div
+          style={{
+            color: theme.textColor,
+            marginBottom: "2rem",
+            fontSize: "1.5rem",
+            fontWeight: 600,
+          }}
+        >
+          Take some tests then come back!!
         </div>
-        <Link to="/" className="back-to-homepage" style={{ padding: '0.8rem 1.5rem', borderRadius: '25px', textTransform: 'uppercase', fontStyle: 'italic', letterSpacing: '1px' }}>
+        <Link
+          to="/"
+          className="back-to-homepage"
+          style={{
+            padding: "0.8rem 1.5rem",
+            borderRadius: "25px",
+            textTransform: "uppercase",
+            fontStyle: "italic",
+            letterSpacing: "1px",
+          }}
+        >
           Back to Homepage &nbsp; &rarr;
         </Link>
       </div>
@@ -66,23 +83,17 @@ const UserPage = () => {
   }
 
   return (
-    <div className="canvas">
+    <div
+      className="canvas"
+      style={{ justifyContent: "flex-start", gap: "2rem" }}
+    >
       <UserInfo data={data} totalTests={data.length} />
 
-      <Insights data={data} />
-      
-      <div className="graph-user-page" style={{ width: '100%', marginTop: '1rem' }}>
+      <div className="graph-user-page" style={{ width: "100%" }}>
         <Graph fullData={data} />
       </div>
 
-      <div className="motivation-quote" style={{ marginTop: '3rem' }}>
-        <b>Remember:</b>
-        "{
-          motivationalQuotes[
-            Math.floor(Math.random() * motivationalQuotes.length)
-          ]
-        }"
-      </div>
+      <Insights data={data} />
     </div>
   );
 };

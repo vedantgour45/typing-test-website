@@ -18,8 +18,9 @@ export const GlobalStyle = createGlobalStyle`
     .canvas {
         display: flex;
         flex-direction: column;
+        justify-content: space-between;
         min-height: 100vh;
-        gap: 1.2rem;
+        gap: 1rem;
         padding: 1rem 5%;
         width: 100vw;
         align-items: center;
@@ -169,7 +170,7 @@ export const GlobalStyle = createGlobalStyle`
         gap: 1.5rem;
     }
 
-    .time-modes, .word-modes {
+    .time-modes {
         display: flex;
         gap: 1rem;
     }
@@ -263,7 +264,8 @@ export const GlobalStyle = createGlobalStyle`
         width: 100%;
         display: flex;
         justify-content: space-between;
-        margin: 1rem auto 0;
+        margin: 0 auto;
+        padding: 1rem 0;
         align-items: center;
     }
 
@@ -358,10 +360,6 @@ export const GlobalStyle = createGlobalStyle`
 
     .logo {
         transition: transform ease-in-out 0.7s;
-    }
-
-    .logo:hover {
-        transform: scale(1.1);
     }
 
     .logo img {
@@ -701,6 +699,10 @@ export const GlobalStyle = createGlobalStyle`
     .login-header {
         text-align: center;
         margin-bottom: 1rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem;
     }
 
     .toggle-buttons {

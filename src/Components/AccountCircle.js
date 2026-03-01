@@ -42,54 +42,56 @@ const AccountCircle = () => {
   const getProfileImage = () => {
     if (!user) return null;
     if (user.photoURL) return user.photoURL;
-    if (user.email) {
-      const hash = md5(user.email.trim().toLowerCase());
-      return `https://www.gravatar.com/avatar/${hash}?d=identicon`;
-    }
-    return null;
+
+    // Fallback: Generate an initial-based avatar using ui-avatars
+    const nameStr = user.displayName || user.email?.split("@")[0] || "User";
+    const bgColor = theme.typeBoxText.replace("#", "");
+    const color = theme.background.replace("#", "");
+    return `https://ui-avatars.com/api/?name=${nameStr}&background=${bgColor}&color=${color}&bold=true&size=128`;
   };
 
   return (
     <div className="user-and-logout">
       <Tooltip title={"Account"}>
         <span>
-            <Avatar 
-                src={getProfileImage()}
-                onClick={handleProfileClick}
-                sx={{
-                  cursor: "pointer",
-                  color: theme.background,
-                  backgroundColor: theme.typeBoxText,
-                  width: '45px',
-                  height: '45px',
-                  marginRight: '0.5rem',
-                  border: `2px solid ${theme.typeBoxText}`,
-                  transition: 'all 0.3s ease',
-                  '&:hover': {
-                      transform: 'scale(1.1)',
-                      boxShadow: `0 0 15px ${theme.typeBoxText}40`
-                  }
-                }}
-            />
+          <Avatar
+            src={getProfileImage()}
+            imgProps={{ referrerPolicy: "no-referrer" }}
+            onClick={handleProfileClick}
+            sx={{
+              cursor: "pointer",
+              color: theme.background,
+              backgroundColor: theme.typeBoxText,
+              width: "45px",
+              height: "45px",
+              marginRight: "0.5rem",
+              border: `2px solid ${theme.typeBoxText}`,
+              transition: "all 0.3s ease",
+              "&:hover": {
+                transform: "scale(1.1)",
+                boxShadow: `0 0 15px ${theme.typeBoxText}40`,
+              },
+            }}
+          />
         </span>
       </Tooltip>
 
       {user && (
         <span>
           <Tooltip title={"Logout"}>
-            <div 
-              onClick={logout} 
+            <div
+              onClick={logout}
               style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                width: '45px',
-                height: '45px',
-                borderRadius: '50%',
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                width: "45px",
+                height: "45px",
+                borderRadius: "50%",
                 cursor: "pointer",
-                background: 'rgba(255,0,0,0.1)',
+                background: "rgba(255,0,0,0.1)",
                 color: theme.typeBoxText,
-                transition: 'all 0.3s ease'
+                transition: "all 0.3s ease",
               }}
               className="logout-btn-hover"
             >

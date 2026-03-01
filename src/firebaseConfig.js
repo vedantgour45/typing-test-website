@@ -4,13 +4,13 @@ import "firebase/compat/auth";
 import "firebase/compat/firestore";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyA9GlxR1-uJda1fM06UTBukiRWHd7xVjbM",
-  authDomain: "typing-test-eb93c.firebaseapp.com",
-  projectId: "typing-test-eb93c",
-  storageBucket: "typing-test-eb93c.appspot.com",
-  messagingSenderId: "944896569560",
-  appId: "1:944896569560:web:06f85d5bfa7fe1feef27ad",
-  measurementId: "G-D931LE7WXL",
+  apiKey: process.env.REACT_APP_FIREBASE_API_KEY,
+  authDomain: process.env.REACT_APP_FIREBASE_AUTH_DOMAIN,
+  projectId: process.env.REACT_APP_FIREBASE_PROJECT_ID,
+  storageBucket: process.env.REACT_APP_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: process.env.REACT_APP_FIREBASE_MESSAGING_SENDER_ID,
+  appId: process.env.REACT_APP_FIREBASE_APP_ID,
+  measurementId: process.env.REACT_APP_FIREBASE_MEASUREMENT_ID,
 };
 
 // Initializing Firebase

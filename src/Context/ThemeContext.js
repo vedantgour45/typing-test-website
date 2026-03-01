@@ -4,8 +4,19 @@ import { themeOptions } from "./../Utils/themeOptions";
 const ThemeContext = createContext();
 
 export const ThemeContextProvider = ({ children }) => {
-  const defaultValue =
-    JSON.parse(localStorage.getItem("theme")) || themeOptions[0].value;
+  let defaultValue = themeOptions[0].value;
+  try {
+    const storedTheme = localStorage.getItem("theme");
+    if (storedTheme) {
+      defaultValue = JSON.parse(storedTheme);
+    }
+  } catch (err) {
+    console.warn(
+      "Could not parse saved theme in localStorage, falling back to default.",
+    );
+    localStorage.removeItem("theme"); // Clear the invalid string
+  }
+
   const [theme, setTheme] = useState(defaultValue);
 
   const values = {

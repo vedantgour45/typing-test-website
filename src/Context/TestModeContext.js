@@ -4,8 +4,7 @@ const TestModeContext = createContext();
 
 export const TestModeContextProvider = ({ children }) => {
   const [testTime, setTestTime] = useState(15);
-  const [testMode, setTestMode] = useState("time"); // time, words, zen
-  const [testWords, setTestWords] = useState(25); // for word count mode
+  const [testMode, setTestMode] = useState("time"); // time, zen
   const [suddenDeath, setSuddenDeath] = useState(false);
 
   const values = {
@@ -13,10 +12,8 @@ export const TestModeContextProvider = ({ children }) => {
     setTestTime,
     testMode,
     setTestMode,
-    testWords,
-    setTestWords,
     suddenDeath,
-    setSuddenDeath
+    setSuddenDeath,
   };
 
   return (
