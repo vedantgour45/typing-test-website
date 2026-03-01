@@ -143,24 +143,38 @@ const UserInfo = ({ data, totalTests }) => {
         style={{
           display: "flex",
           justifyContent: "space-between",
-          alignItems: "center",
+          alignItems: "flex-start",
           width: "100%",
+          flexWrap: "wrap",
+          gap: "1rem",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center" }}>
+        <div
+          className="user-info-header-main"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            flexWrap: "wrap",
+            justifyContent: "center",
+            gap: "1rem",
+          }}
+        >
           <div className="picture">
             <Avatar
               src={getProfileImage()}
               imgProps={{ referrerPolicy: "no-referrer" }}
               sx={{
-                width: "80px",
-                height: "80px",
+                width: "min(80px, 20vw)",
+                height: "min(80px, 20vw)",
                 border: `3px solid ${theme.typeBoxText}`,
                 boxShadow: `0 4px 15px ${theme.typeBoxText}20`,
               }}
             />
           </div>
-          <div className="info" style={{ marginLeft: "1.5rem" }}>
+          <div
+            className="info"
+            style={{ flex: 1, minWidth: "200px", textAlign: "left" }}
+          >
             <Box
               sx={{ display: "flex", alignItems: "center", gap: 1.2, mb: 0.2 }}
             >
@@ -251,7 +265,7 @@ const UserInfo = ({ data, totalTests }) => {
             </Typography>
 
             {userData && (
-              <Box sx={{ width: "220px" }}>
+              <Box sx={{ width: "100%", maxWidth: "260px" }}>
                 <Box
                   sx={{
                     display: "flex",
@@ -345,9 +359,10 @@ const UserInfo = ({ data, totalTests }) => {
 
       {/* Stats Row within Profile Card */}
       <div
+        className="profile-stats-grid"
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(5, 1fr)",
+          gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))",
           gap: "0.8rem",
           width: "100%",
         }}

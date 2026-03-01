@@ -673,10 +673,11 @@ export const GlobalStyle = createGlobalStyle`
 
     .login-page-container {
         display: flex;
-        justify-content: center;
-        align-items: center;
+        flex-direction: row;
+        height: 100vh;
         min-height: 100vh;
         width: 100%;
+        overflow: hidden;
         background: ${({ theme }) => theme.background};
     }
 
@@ -757,12 +758,20 @@ export const GlobalStyle = createGlobalStyle`
         color: ${({ theme }) => theme.textColor};
     }
 
-    // Media Quries
+    // ─── Responsive Media Queries ─────────────────────────────────────
 
-    @media (max-width: 1048px) {
+    @media (max-width: 1024px) {
+        .canvas {
+            padding: 1rem 3%;
+        }
+
         .upper-menu {
-            font-size: 1.5rem;
-            padding: 0.5rem;
+            padding: 0.75rem 1rem;
+        }
+
+        .center-menu {
+            gap: 1rem;
+            padding: 0.5rem 1rem;
         }
 
         .stats-box {
@@ -770,114 +779,175 @@ export const GlobalStyle = createGlobalStyle`
         }
     }
 
-    @media (max-width: 998px) {
-        .canvas{
-            padding: 1rem;
+    @media (max-width: 900px) {
+        .canvas {
+            padding: 1rem 2%;
             gap: 1rem;
+        }
+
+        .words {
+            font-size: 1.4rem;
+        }
+
+        .upper-menu {
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            justify-content: center;
+        }
+
+        .left-menu {
+            order: 1;
+        }
+        
+        .center-menu {
+            order: 2;
+            flex-wrap: wrap;
+            justify-content: center;
+            width: 100%;
+            gap: 0.5rem;
+        }
+
+        .right-menu {
+            order: 3;
+        }
+
+        .stats-box {
+            flex-direction: column;
+        }
+
+        .left-stats, .right-stats {
+            width: 100%;
         }
 
         .table {
             width: 100%;
-            overflow-x:auto;
+            overflow-x: auto;
+        }
+
+        /* Login page: stack on tablet */
+        .login-page-container {
+            flex-direction: column;
         }
     }
 
-    @media (max-width: 650px) {
-
+    @media (max-width: 600px) {
         * {
             font-size: 90%;
         }
 
-        .canvas{
-            grid-template-row: 1fr 0.7fr 1fr;
-            gap: 2rem;
+        .canvas {
+            padding: 0.75rem 1rem;
+            gap: 0.75rem;
+        }
+
+        /* Header */
+        .header {
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        /* Upper menu – stack vertically */
+        .upper-menu {
+            flex-direction: column;
+            gap: 0.5rem;
+            padding: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .left-menu, .center-menu, .right-menu {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .center-menu {
+            padding: 0.4rem 0.75rem;
+        }
+
+        .counter {
+            font-size: 1.5rem;
+            gap: 1rem;
+        }
+
+        /* Typing box */
+        .words {
+            font-size: 1.2rem;
+            gap: 4px;
         }
 
         .type-box {
-            height: auto;
-            min-height: 400px;
+            padding: 1.25rem;
+            min-height: 160px;
         }
 
-        .upper-menu {
-            flex-direction: column-reverse;
-            gap: 1rem;
-        }
-
-        .stats-box {
-            padding: 1rem;
-        }
-
-        .header {
-            flex-direction: column;
-            gap: 1rem;
-        }
-
+        /* Footer */
         .footer {
             flex-direction: column-reverse;
             align-items: center;
             justify-content: center;
-            gap: 3rem;
+            gap: 1.5rem;
         }
 
         .themeButton {
-            font-size: 1.2rem;
             flex-direction: column;
+            align-items: center;
         }
 
-        .user-profile {
-            flex-direction: column;
-            width: 50%; 
-            padding: 1rem 2rem;
-        }
-
-        .user {
-            border: none;
-            text-align: center;
-            margin-inline: auto;
-            font-size: 2rem;
-        }
-
-        .info {
-            width: 100%;
-            text-align: center;
-        }
-        
-        .total-tests {
-            text-align: center;
-            font-size: 1.5rem;
-        }
-
-        .motivation-quote {
-            width: 100%;
-            font-size: 1.7rem;
-        }
-        
-        .picture {
-            display: none;
-        }
-
-        .table {
-            width: 100%;
-            overflow-x:auto;
-        }
-
-        .table th, .table td {
-            font-size: 1.7rem;
-        }
-
+        /* Stats results */
         .stats-box {
             width: 100%;
             flex-direction: column-reverse;
             justify-content: center;
             align-items: center;
+            padding: 0.5rem;
         }
 
         .left-stats {
             width: 100%;
+            padding: 1rem;
         }
 
         .right-stats {
             width: 100%;
+        }
+
+        /* Leaderboard table */
+        .table {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .table th, .table td {
+            font-size: 0.85rem;
+            padding: 0.5rem;
+        }
+
+        /* Results grid */
+        .results-grid {
+            grid-template-columns: 1fr;
+        }
+
+        /* Motivation quote */
+        .motivation-quote {
+            font-size: 1.1rem;
+            padding: 1rem 1.25rem;
+        }
+
+        /* Login page: full-width single column */
+        .login-page-container {
+            flex-direction: column !important;
+            height: auto !important;
+            min-height: 100vh;
+            overflow-y: auto !important;
+        }
+
+        .toggle-buttons {
+            margin-bottom: 0.5rem;
+        }
+
+        .toggle-btn {
+            font-size: 0.95rem;
+            padding: 0.6rem;
         }
     }
 `;

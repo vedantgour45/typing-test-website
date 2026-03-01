@@ -65,62 +65,63 @@ const LoginPage = () => {
   return (
     <div
       className="login-page-container"
-      style={{ background: loginTheme.background, color: loginTheme.textColor }}
+      style={{
+        display: "flex",
+        width: "100vw",
+        margin: 0,
+        padding: 0,
+      }}
     >
+      {/* Left Side: Branding */}
       <div
-        className="login-card"
         style={{
-          background: "rgba(255, 255, 255, 0.8)",
-          backdropFilter: "blur(20px)",
-          border: `1px solid ${loginTheme.typeBoxText}40`,
-          boxShadow: `0 12px 40px rgba(255, 123, 0, 0.08)`,
-          width: "500px", // Slightly bigger width for better UI
+          flex: 1,
+          background: `linear-gradient(135deg, ${loginTheme.background} 0%, #f0edea 100%)`,
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          borderRight: "1px solid rgba(0,0,0,0.08)",
+          padding: "4rem",
+          minHeight: "300px",
         }}
       >
-        <div className="login-header">
-          <Typography
-            variant="p"
-            style={{ fontWeight: 600, color: loginTheme.typeBoxText }}
-          >
-            Welcome to
-          </Typography>
-
-          <div
-            className="logo"
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "10px",
-              cursor: "pointer",
-            }}
-          >
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "flex-start",
+            gap: "2.5rem",
+          }}
+        >
+          {/* Logo row */}
+          <div style={{ display: "flex", alignItems: "center", gap: "15px" }}>
             <div
               style={{
                 background: loginTheme.typeBoxText,
                 color: loginTheme.background,
-                padding: "8px",
-                borderRadius: "12px",
+                padding: "12px",
+                borderRadius: "16px",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                boxShadow: `0 4px 15px ${loginTheme.typeBoxText}40`,
+                boxShadow: `0 8px 24px ${loginTheme.typeBoxText}40`,
               }}
             >
-              <KeyboardAltIcon style={{ fontSize: "2rem" }} />
+              <KeyboardAltIcon style={{ fontSize: "3rem" }} />
             </div>
             <div
               style={{
                 display: "flex",
                 flexDirection: "column",
-                alignItems: "start",
+                alignItems: "flex-start",
               }}
             >
               <span
                 style={{
                   fontFamily: "'Inter', sans-serif",
-                  fontSize: "1.8rem",
+                  fontSize: "2.5rem",
                   fontWeight: 900,
-                  letterSpacing: "-1px",
+                  letterSpacing: "-1.5px",
                   color: loginTheme.textColor,
                   lineHeight: "1",
                 }}
@@ -129,11 +130,12 @@ const LoginPage = () => {
               </span>
               <span
                 style={{
-                  fontSize: "0.8rem",
-                  opacity: 0.6,
+                  fontSize: "0.85rem",
+                  opacity: 0.5,
                   fontWeight: 600,
-                  letterSpacing: "1px",
-                  marginTop: "4px",
+                  letterSpacing: "2px",
+                  marginTop: "5px",
+                  color: loginTheme.textColor,
                 }}
               >
                 MASTER YOUR KEYSTROKES
@@ -141,65 +143,108 @@ const LoginPage = () => {
             </div>
           </div>
 
-          <Typography
-            variant="caption"
-            style={{ opacity: 0.8, color: loginTheme.textColor, fontStyle: "italic" }}
+          {/* Welcome text */}
+          <div
+            style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}
           >
-            Elevate your typing skills to the next level
-          </Typography>
+            <Typography
+              variant="h4"
+              style={{ fontWeight: 800, color: loginTheme.textColor }}
+            >
+              Welcome to TypeFlow! 👋
+            </Typography>
+            <Typography
+              variant="body1"
+              style={{
+                opacity: 0.65,
+                color: loginTheme.textColor,
+                maxWidth: "360px",
+              }}
+            >
+              Please sign-in to your account and start the adventure
+            </Typography>
+          </div>
         </div>
+      </div>
 
+      {/* Right Side: Form */}
+      <div
+        style={{
+          flex: 1,
+          background: "#ffffff",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+          alignItems: "center",
+          padding: "3rem",
+          height: "100%",
+        }}
+      >
         <div
-          className="toggle-buttons"
-          style={{ background: "rgba(0,0,0,0.05)" }}
+          style={{
+            width: "100%",
+            maxWidth: "420px",
+            display: "flex",
+            flexDirection: "column",
+            gap: "1.5rem",
+          }}
         >
-          <button
-            className={`toggle-btn ${isLogin ? "active" : ""}`}
-            onClick={() => setIsLogin(true)}
-            style={{
-              color: isLogin ? loginTheme.background : loginTheme.textColor,
-              backgroundColor: isLogin ? loginTheme.typeBoxText : "transparent",
-              borderColor: loginTheme.typeBoxText,
-            }}
+          <div
+            className="toggle-buttons"
+            style={{ background: "rgba(0,0,0,0.05)" }}
           >
-            Login
-          </button>
-          <button
-            className={`toggle-btn ${!isLogin ? "active" : ""}`}
-            onClick={() => setIsLogin(false)}
-            style={{
-              color: !isLogin ? loginTheme.background : loginTheme.textColor,
-              backgroundColor: !isLogin
-                ? loginTheme.typeBoxText
-                : "transparent",
-              borderColor: loginTheme.typeBoxText,
-            }}
-          >
-            Sign Up
-          </button>
-        </div>
+            <button
+              className={`toggle-btn ${isLogin ? "active" : ""}`}
+              onClick={() => setIsLogin(true)}
+              style={{
+                color: isLogin ? loginTheme.background : loginTheme.textColor,
+                backgroundColor: isLogin
+                  ? loginTheme.typeBoxText
+                  : "transparent",
+                borderColor: loginTheme.typeBoxText,
+              }}
+            >
+              Login
+            </button>
+            <button
+              className={`toggle-btn ${!isLogin ? "active" : ""}`}
+              onClick={() => setIsLogin(false)}
+              style={{
+                color: !isLogin ? loginTheme.background : loginTheme.textColor,
+                backgroundColor: !isLogin
+                  ? loginTheme.typeBoxText
+                  : "transparent",
+                borderColor: loginTheme.typeBoxText,
+              }}
+            >
+              Sign Up
+            </button>
+          </div>
 
-        <div className="form-container">
           <AuthForm isLogin={isLogin} loginTheme={loginTheme} />
-        </div>
 
-        <Box className="google-signin-box">
-          <span className="or-divider" style={{ color: loginTheme.textColor }}>
-            - OR -
-          </span>
-          <GoogleButton
-            onClick={handleGoogleSignIn}
-            type="light"
-            className="google-btn-custom"
-            style={{
-              borderRadius: "5rem",
-              overflow: "hidden",
-              marginTop: "0.5rem",
-              border: `1px solid ${loginTheme.typeBoxText}`,
-              boxShadow: `0 4px 12px ${loginTheme.typeBoxText}40`,
-            }}
-          />
-        </Box>
+          <Box className="google-signin-box">
+            <span
+              className="or-divider"
+              style={{ color: loginTheme.textColor }}
+            >
+              - OR -
+            </span>
+            <GoogleButton
+              onClick={handleGoogleSignIn}
+              type="light"
+              className="google-btn-custom"
+              style={{
+                borderRadius: "5rem",
+                overflow: "hidden",
+                marginTop: "0.5rem",
+                width: "100%",
+                border: `1px solid ${loginTheme.typeBoxText}`,
+                boxShadow: `0 4px 12px ${loginTheme.typeBoxText}40`,
+              }}
+            />
+          </Box>
+        </div>
       </div>
     </div>
   );

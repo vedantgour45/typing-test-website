@@ -21,7 +21,7 @@ ChartJS.register(
   Title,
   Tooltip,
   Legend,
-  Filler
+  Filler,
 );
 
 const Graph = ({ graphData, fullData }) => {
@@ -32,46 +32,48 @@ const Graph = ({ graphData, fullData }) => {
   const isHistory = !!fullData;
   const source = isHistory ? [...fullData].reverse() : graphData;
 
-  const labels = isHistory 
-    ? source.map(d => d.timeStamp.toDate().toLocaleDateString('en-GB'))
-    : source.map(i => i[0]);
-    
-  const dataPoints = isHistory 
-    ? source.map(d => d.wpm)
-    : source.map(i => i[1]);
+  const labels = isHistory
+    ? source.map((d) => d.timeStamp.toDate().toLocaleDateString("en-GB"))
+    : source.map((i) => i[0]);
+
+  const dataPoints = isHistory
+    ? source.map((d) => d.wpm)
+    : source.map((i) => i[1]);
 
   const customTooltip = (context) => {
     // Tooltip Element
-    let tooltipEl = document.getElementById('chartjs-tooltip');
+    let tooltipEl = document.getElementById("chartjs-tooltip");
 
     // Create element on first render
     if (!tooltipEl) {
-        tooltipEl = document.createElement('div');
-        tooltipEl.id = 'chartjs-tooltip';
-        tooltipEl.style.position = 'absolute';
-        tooltipEl.style.pointerEvents = 'none';
-        tooltipEl.style.transition = 'all 0.1s ease';
-        tooltipEl.style.zIndex = '1000';
-        document.body.appendChild(tooltipEl);
+      tooltipEl = document.createElement("div");
+      tooltipEl.id = "chartjs-tooltip";
+      tooltipEl.style.position = "absolute";
+      tooltipEl.style.pointerEvents = "none";
+      tooltipEl.style.transition = "all 0.1s ease";
+      tooltipEl.style.zIndex = "1000";
+      document.body.appendChild(tooltipEl);
     }
 
     // Hide if no tooltip
     const tooltipModel = context.tooltip;
     if (tooltipModel.opacity === 0) {
-        tooltipEl.style.opacity = 0;
-        return;
+      tooltipEl.style.opacity = 0;
+      return;
     }
 
     // Set content if we have data
     if (tooltipModel.body) {
-        const index = tooltipModel.dataPoints[0].dataIndex;
-        const item = source[index];
+      const index = tooltipModel.dataPoints[0].dataIndex;
+      const item = source[index];
 
-        if (isHistory) {
-            const date = item.timeStamp.toDate().toLocaleDateString('en-GB');
-            const time = item.timeStamp.toDate().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-            
-            tooltipEl.innerHTML = `
+      if (isHistory) {
+        const date = item.timeStamp.toDate().toLocaleDateString("en-GB");
+        const time = item.timeStamp
+          .toDate()
+          .toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+        tooltipEl.innerHTML = `
                 <div style="
                     background: ${theme.background};
                     border: 1px solid ${theme.typeBoxText}40;
@@ -102,70 +104,85 @@ const Graph = ({ graphData, fullData }) => {
                     </div>
                 </div>
             `;
-        } else {
-            // Simple tooltip for real-time test
-            tooltipEl.innerHTML = `
+      } else {
+        // Simple tooltip for real-time test
+        tooltipEl.innerHTML = `
                 <div style="background: ${theme.background}; border: 1px solid ${theme.typeBoxText}; border-radius: 8px; padding: 8px; color: ${theme.textColor};">
                     <b>${item[1].toFixed(0)} WPM</b> at ${item[0]}s
                 </div>
             `;
-        }
+      }
     }
 
     const { offsetLeft: lineLeft, offsetTop: lineTop } = context.chart.canvas;
 
     // Display, position, and set styles for font
     tooltipEl.style.opacity = 1;
-    tooltipEl.style.left = lineLeft + tooltipModel.caretX + 'px';
-    tooltipEl.style.top = lineTop + tooltipModel.caretY - 10 + 'px';
-    tooltipEl.style.transform = 'translate(-50%, -100%)';
+    tooltipEl.style.left = lineLeft + tooltipModel.caretX + "px";
+    tooltipEl.style.top = lineTop + tooltipModel.caretY - 10 + "px";
+    tooltipEl.style.transform = "translate(-50%, -100%)";
   };
 
   return (
-    <div style={{ padding: '1rem', background: 'rgba(255, 255, 255, 0.02)', borderRadius: '24px', border: `1px solid ${theme.typeBoxText}10` }}>
-      <Line
-        data={{
-          labels: labels,
-          datasets: [
-            {
-              data: dataPoints,
-              label: "Words Per Minute",
-              borderColor: theme.typeBoxText,
-              backgroundColor: `${theme.typeBoxText}15`,
-              fill: true,
-              tension: 0.4,
-              pointBackgroundColor: theme.typeBoxText,
-              pointBorderColor: theme.background,
-              pointBorderWidth: 2,
-              pointRadius: isHistory ? 5 : 3,
-              pointHoverRadius: 8,
-            },
-          ],
-        }}
-        options={{
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            tooltip: {
+    <div
+      style={{
+        padding: "min(1rem, 3vw)",
+        background: "rgba(255, 255, 255, 0.02)",
+        borderRadius: "24px",
+        border: `1px solid ${theme.typeBoxText}10`,
+        width: "100%",
+        overflow: "hidden",
+      }}
+    >
+      <div style={{ width: "100%", minHeight: "300px" }}>
+        <Line
+          data={{
+            labels: labels,
+            datasets: [
+              {
+                data: dataPoints,
+                label: "Words Per Minute",
+                borderColor: theme.typeBoxText,
+                backgroundColor: `${theme.typeBoxText}15`,
+                fill: true,
+                tension: 0.4,
+                pointBackgroundColor: theme.typeBoxText,
+                pointBorderColor: theme.background,
+                pointBorderWidth: 2,
+                pointRadius: isHistory ? 5 : 3,
+                pointHoverRadius: 8,
+              },
+            ],
+          }}
+          options={{
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
                 enabled: false, // Disable native to use external
-                external: customTooltip
-            }
-          },
-          scales: {
-            x: {
-              grid: { display: false },
-              ticks: { color: theme.textColor, font: { size: 10 }, maxRotation: 45, minRotation: 45 }
+                external: customTooltip,
+              },
             },
-            y: {
-              grid: { color: `${theme.textColor}11`, borderDash: [5, 5] },
-              ticks: { color: theme.textColor, font: { size: 10 } },
-              beginAtZero: true
+            scales: {
+              x: {
+                grid: { display: false },
+                ticks: {
+                  color: theme.textColor,
+                  font: { size: 10 },
+                  maxRotation: 45,
+                  minRotation: 45,
+                },
+              },
+              y: {
+                grid: { color: `${theme.textColor}11`, borderDash: [5, 5] },
+                ticks: { color: theme.textColor, font: { size: 10 } },
+                beginAtZero: true,
+              },
             },
-          },
-        }}
-        height={300}
-      />
+          }}
+        />
+      </div>
     </div>
   );
 };

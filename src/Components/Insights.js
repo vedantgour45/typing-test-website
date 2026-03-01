@@ -92,7 +92,7 @@ const Insights = ({ data }) => {
     <div
       style={{
         display: "grid",
-        gridTemplateColumns: "1.3fr 1fr",
+        gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
         gap: "1rem",
         width: "100%",
       }}
