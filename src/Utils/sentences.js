@@ -1,0 +1,22 @@
+export const sentences = [
+    "The only way to do great work is to love what you do.",
+    "Innovation distinguishes between a leader and a follower.",
+    "Stay hungry, stay foolish, and never stop learning.",
+    "The future belongs to those who believe in the beauty of their dreams.",
+    "Success is not final, failure is not fatal: it is the courage to continue that counts.",
+    "Hardships often prepare ordinary people for an extraordinary destiny.",
+    "Believe you can and you're halfway there.",
+    "Don't watch the clock; do what it does. Keep going.",
+    "Everything you've ever wanted is on the other side of fear.",
+    "The best way to predict the future is to create it.",
+    "Be the change that you wish to see in the world.",
+    "Life is what happens when you're busy making other plans.",
+    "Get busy living or get busy dying.",
+    "You only live once, but if you do it right, once is enough.",
+    "Great results come from consistent effort over a long period of time.",
+    "Programming is not about what you know; it's about what you can figure out.",
+    "Clean code always looks like it was written by someone who cares.",
+    "The expert in anything was once a beginner.",
+    "Simplicity is the ultimate sophistication.",
+    "Make it work, make it right, make it fast."
+];

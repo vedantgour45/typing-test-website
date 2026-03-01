@@ -1,12 +1,13 @@
 import React, { createRef, useEffect, useMemo, useRef, useState } from "react";
-import { generate } from "random-words";
 import UpperMenu from "./UpperMenu";
 import { useTestMode } from "../Context/TestModeContext";
 import Stats from "./Stats";
+import { sentences } from "../Utils/sentences";
 
 const TypingBox = () => {
   const inputRef = useRef(null);
-  const { testTime } = useTestMode();
+  const { testTime, testMode, suddenDeath } = useTestMode();
+
   const [countDown, setCountDown] = useState(testTime);
   const [intervalId, setIntervalId] = useState(null);
   const [testStart, setTestStart] = useState(false);
@@ -16,9 +17,22 @@ const TypingBox = () => {
   const [missedChars, setMissedChars] = useState(0);
   const [extraChars, setExtraChars] = useState(0);
   const [correctWords, setCorrectWords] = useState(0);
-  const [wordsArray, setWordsArray] = useState(() => {
-    return generate(50);
-  });
+  const [mistakes, setMistakes] = useState({});
+
+  const generateWordsFromSentences = () => {
+    let words = [];
+    const targetCount = 60;
+
+    // Keep adding full sentences until we meet or exceed the target word count
+    while (words.length < targetCount) {
+      const randomSentence =
+        sentences[Math.floor(Math.random() * sentences.length)];
+      words = [...words, ...randomSentence.split(" ")];
+    }
+    return words; // No slicing, so sentences stay whole
+  };
+
+  const [wordsArray, setWordsArray] = useState(generateWordsFromSentences);
 
   const [currWordIndex, setCurrWordIndex] = useState(0);
   const [currCharIndex, setCurrCharIndex] = useState(0);
@@ -27,41 +41,34 @@ const TypingBox = () => {
   const wordsSpanRef = useMemo(() => {
     return Array(wordsArray.length)
       .fill(0)
-      .map((i) => createRef(null));
+      .map(() => createRef(null));
   }, [wordsArray]);
 
-  // Timer
   const startTimer = () => {
-    let intervalId = setInterval(timer, 1000);
-    setIntervalId(intervalId);
+    if (testMode === "zen") return;
+
+    let id = setInterval(timer, 1000);
+    setIntervalId(id);
 
     function timer() {
       setCountDown((prevCount) => {
-        setCorrectChars((correctChars) => {
-          setGraphData((graphData) => {
-            return [
-              ...graphData,
-              [
-                testTime - prevCount + 1, // adding 1 because test time will start from 15 and countdom will also have starting value of 15 and hence adding 1 as we want the time to start from the count of 1
-                correctChars / 5 / ((testTime - prevCount + 1) / 60), // Dividing by 60 as we need the time in minutes
-              ],
-            ];
+        setCorrectChars((cChars) => {
+          setGraphData((gData) => {
+            const timePassed = testTime - prevCount + 1;
+            return [...gData, [timePassed, cChars / 5 / (timePassed / 60)]];
           });
-
-          return correctChars;
+          return cChars;
         });
 
         if (prevCount === 1) {
           setTestEnd(true);
-          clearInterval(intervalId);
+          clearInterval(id);
           return 0;
         }
-
         return prevCount - 1;
       });
     }
   };
-  //   console.log(wordsSpanRef);
 
   const resetTest = () => {
     clearInterval(intervalId);
@@ -70,65 +77,103 @@ const TypingBox = () => {
     setCurrCharIndex(0);
     setTestStart(false);
     setTestEnd(false);
-    resetWordsSpanRefClassname();
-    setWordsArray(generate(50));
-    focusInput();
+    setCorrectChars(0);
+    setIncorrectChars(0);
+    setMissedChars(0);
+    setExtraChars(0);
+    setCorrectWords(0);
+    setMistakes({});
+    setGraphData([]);
+
+    setWordsArray(generateWordsFromSentences());
+
+    setTimeout(() => {
+      if (wordsSpanRef[0]?.current) {
+        resetWordsSpanRefClassname();
+        focusInput();
+      }
+    }, 0);
   };
 
   const resetWordsSpanRefClassname = () => {
-    wordsSpanRef.map((i) => {
-      Array.from(i.current.childNodes).map((j) => {
-        j.className = "";
-      });
+    wordsSpanRef.forEach((ref) => {
+      if (ref.current) {
+        Array.from(ref.current.childNodes).forEach((j) => {
+          j.className = "";
+        });
+      }
     });
-    wordsSpanRef[0].current.childNodes[0].className = "current";
+    if (wordsSpanRef[0]?.current?.childNodes[0]) {
+      wordsSpanRef[0].current.childNodes[0].className = "current";
+    }
   };
 
   const handleUserInput = (event) => {
+    const key = event.key;
+    const keyCode = event.keyCode;
+
+    // Only consider typable characters (alphabets, numbers, punctuation, space) and backspace.
+    if (
+      !/^[a-zA-Z0-9.,?!'"/\\:;()\-_\s\+=\[\]\{\}<>@#$%^&*`~]$/.test(key) &&
+      keyCode !== 8
+    ) {
+      return;
+    }
+
     if (!testStart) {
       startTimer();
       setTestStart(true);
     }
-    
-    // console.log(event.key);
-    if (wordsSpanRef[currWordIndex].current) {
+
+    if (wordsSpanRef[currWordIndex]?.current) {
       const allCurrChars = wordsSpanRef[currWordIndex].current.childNodes;
 
-      // Space functionality
       if (event.keyCode === 32) {
-        // keyCode for space is 32
+        // Only allow space to transition if we are at the end of the current word
+        // If we are in the middle, handle it as an incorrect character (don't jump)
+        if (currCharIndex < allCurrChars.length) {
+          allCurrChars[currCharIndex].className = "incorrect";
+          setIncorrectChars((prev) => prev + 1);
+          if (currCharIndex + 1 === allCurrChars.length) {
+            allCurrChars[currCharIndex].className += " current-right";
+          } else {
+            allCurrChars[currCharIndex + 1].className = "current";
+          }
+          setCurrCharIndex((prev) => prev + 1);
+          return;
+        }
 
         let correctCharsInWord =
           wordsSpanRef[currWordIndex].current.querySelectorAll(".correct");
-
         if (correctCharsInWord.length === allCurrChars.length) {
-          setCorrectWords((prevCorrectWords) => prevCorrectWords + 1);
+          setCorrectWords((prev) => prev + 1);
         }
 
-        if (allCurrChars.length <= currCharIndex) {
-          //remove cursor from lastplace in a word
-          allCurrChars[currCharIndex - 1].classList.remove("current-right");
+        allCurrChars[currCharIndex - 1].classList.remove("current-right");
+
+        if (wordsSpanRef[currWordIndex + 1]?.current) {
+          wordsSpanRef[currWordIndex + 1].current.childNodes[0].className =
+            "current";
+          setCurrWordIndex((prev) => prev + 1);
+          setCurrCharIndex(0);
+
+          // Infinite Loading: If near the end of the current array, add more words
+          if (currWordIndex + 10 >= wordsArray.length) {
+            const moreWords = [];
+            while (moreWords.length < 30) {
+              const randomSentence =
+                sentences[Math.floor(Math.random() * sentences.length)];
+              moreWords.push(...randomSentence.split(" "));
+            }
+            setWordsArray((prev) => [...prev, ...moreWords]);
+          }
         } else {
-          //remove cursor from in between of the word
-          setMissedChars(
-            (prevMissedChars) =>
-              prevMissedChars + (allCurrChars.length - currCharIndex)
-          );
-          allCurrChars[currCharIndex].classList.remove("current");
+          setTestEnd(true);
         }
-
-        wordsSpanRef[currWordIndex + 1].current.childNodes[0].className =
-          "current";
-        setCurrWordIndex((prevWord) => prevWord + 1);
-        setCurrCharIndex(0);
-
         return;
       }
 
-      //Backspace functionality
       if (event.keyCode === 8) {
-        // keyCode for backspace is 8
-
         if (currCharIndex !== 0) {
           if (allCurrChars.length === currCharIndex) {
             if (allCurrChars[currCharIndex - 1].className.includes("extra")) {
@@ -137,43 +182,50 @@ const TypingBox = () => {
             } else {
               allCurrChars[currCharIndex - 1].className = "current";
             }
-            setCurrCharIndex((prevChar) => prevChar - 1);
+            setCurrCharIndex((prev) => prev - 1);
             return;
           }
-
           allCurrChars[currCharIndex].className = "";
           allCurrChars[currCharIndex - 1].className = "current";
-          setCurrCharIndex((prevChar) => prevChar - 1);
+          setCurrCharIndex((prev) => prev - 1);
         }
-
         return;
       }
 
-      // Extra Characters
       if (currCharIndex === allCurrChars.length) {
+        if (suddenDeath) {
+          setTestEnd(true);
+          return;
+        }
         let newSpan = document.createElement("span");
-
         newSpan.innerText = event.key;
         newSpan.className = "incorrect current-right extra";
-
         allCurrChars[currCharIndex - 1].classList.remove("current-right");
-
         wordsSpanRef[currWordIndex].current.append(newSpan);
-        setCurrCharIndex((prevChar) => prevChar + 1);
-        setExtraChars((prevExtraChars) => prevExtraChars + 1);
-
+        setCurrCharIndex((prev) => prev + 1);
+        setExtraChars((prev) => prev + 1);
         return;
       }
 
-      // Correct Characters
       if (event.key === allCurrChars[currCharIndex].innerText) {
         allCurrChars[currCharIndex].className = "correct";
-        setCorrectChars((prevCorrectChars) => prevCorrectChars + 1);
-      }
-      // Incorrect Characters
-      else {
+        setCorrectChars((prev) => prev + 1);
+      } else {
+        if (suddenDeath) {
+          setTestEnd(true);
+          return;
+        }
+
+        const expectedKey = allCurrChars[currCharIndex].innerText.toLowerCase();
+        if (/^[a-z]$/.test(expectedKey)) {
+          setMistakes((prev) => ({
+            ...prev,
+            [expectedKey]: (prev[expectedKey] || 0) + 1,
+          }));
+        }
+
         allCurrChars[currCharIndex].className = "incorrect";
-        setIncorrectChars((prevIncorrectChars) => prevIncorrectChars + 1);
+        setIncorrectChars((prev) => prev + 1);
       }
 
       if (currCharIndex + 1 === allCurrChars.length) {
@@ -182,31 +234,31 @@ const TypingBox = () => {
         allCurrChars[currCharIndex + 1].className = "current";
       }
 
-      setCurrCharIndex((prevChar) => prevChar + 1);
+      setCurrCharIndex((prev) => prev + 1);
     }
   };
 
-  // Calculate WPM
   const calculateWPM = () => {
-    return Math.round(correctChars / 5 / (testTime / 60));
+    const timeSpent =
+      testMode === "zen" ? (testStart ? countDown || 1 : 1) : testTime;
+    return Math.round(correctChars / 5 / (timeSpent / 60));
   };
 
-  // Calculate Accuracy
   const calculateAccuracy = () => {
-    return Math.round((correctWords / currWordIndex) * 100);
+    const totalTyped = correctChars + incorrectChars + extraChars;
+    return totalTyped === 0 ? 0 : Math.round((correctChars / totalTyped) * 100);
   };
 
   const focusInput = () => {
-    inputRef.current.focus();
+    inputRef.current?.focus();
   };
 
   useEffect(() => {
     resetTest();
-  }, [testTime]);
+  }, [testTime, testMode]);
 
   useEffect(() => {
     focusInput();
-    wordsSpanRef[0].current.childNodes[0].className = "current";
   }, []);
 
   return (
@@ -220,6 +272,7 @@ const TypingBox = () => {
           missedChars={missedChars}
           extraChars={extraChars}
           graphData={graphData}
+          mistakes={mistakes}
         />
       ) : (
         <div>
@@ -228,7 +281,30 @@ const TypingBox = () => {
             countDown={countDown}
             reset={resetTest}
           />
-          <div className="type-box" onClick={focusInput}>
+
+          {testStart && (
+            <div
+              style={{
+                display: "flex",
+                gap: "2rem",
+                justifyContent: "center",
+                marginBottom: "1rem",
+                opacity: 0.6,
+                fontSize: "1.2rem",
+                fontWeight: 900,
+                color: "#ff7b00",
+              }}
+            >
+              <span>{calculateWPM()} WPM</span>
+              <span>{calculateAccuracy()}% ACC</span>
+            </div>
+          )}
+
+          <div
+            className="type-box"
+            onClick={focusInput}
+            style={{ position: "relative" }}
+          >
             <div className="words">
               {wordsArray.map((word, index) => (
                 <span key={index} className="word" ref={wordsSpanRef[index]}>
@@ -246,6 +322,7 @@ const TypingBox = () => {
         ref={inputRef}
         className="hidden-input"
         onKeyDown={handleUserInput}
+        autoFocus
       />
     </div>
   );

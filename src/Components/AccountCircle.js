@@ -1,42 +1,22 @@
-import React, { useState } from "react";
-import AccountCircleIcon from "@mui/icons-material/AccountCircle";
+import React from "react";
 import LogoutIcon from "@mui/icons-material/Logout";
-import { Modal, AppBar, Tabs, Tab, Box } from "@mui/material";
-import LoginForm from "./LoginForm";
-import SignUpForm from "./SignUpForm";
 import { useTheme } from "../Context/ThemeContext";
-import GoogleButton from "react-google-button";
-import { signInWithPopup, GoogleAuthProvider } from "firebase/auth";
 import { auth } from "../firebaseConfig";
 import { toast } from "react-toastify";
-import errorMapping from "../Utils/errorMapping";
 import { useAuthState } from "react-firebase-hooks/auth";
 import { useNavigate } from "react-router-dom";
-import { Tooltip } from "@mui/material";
+import { Tooltip, Avatar } from "@mui/material";
+import md5 from "md5";
 
 const AccountCircle = () => {
-  const [open, setOpen] = useState(false);
-  const [value, setValue] = useState(0);
   const { theme } = useTheme();
   const navigate = useNavigate();
   const [user] = useAuthState(auth);
 
-  const handleModalOpen = () => {
-    {
-      if (user) {
-        // navigate to user page
-        navigate("/user");
-      } else {
-        setOpen(true);
-      }
+  const handleProfileClick = () => {
+    if (user) {
+      navigate("/user");
     }
-  };
-  const handleModalClose = () => {
-    setOpen(false);
-  };
-
-  const handleValueCahange = (event, val) => {
-    setValue(val);
   };
 
   const logout = () => {
@@ -46,128 +26,80 @@ const AccountCircle = () => {
         toast.success("Logged Out Successfully", {
           position: "top-center",
           autoClose: 3000,
-          hideProgressBar: false,
-          closeOnClick: true,
-          pauseOnHover: true,
-          draggable: true,
-          progress: undefined,
           className: "toast-message",
         });
+        navigate("/");
       })
       .catch((err) => {
         toast.error("Something Went Wrong, Try Again!", {
           position: "top-center",
           autoClose: 3000,
-          hideProgressBar: false,
-          closeOnClick: true,
-          pauseOnHover: true,
-          draggable: true,
-          progress: undefined,
           className: "toast-message",
         });
       });
   };
 
-  const googleProvider = new GoogleAuthProvider();
+  const getProfileImage = () => {
+    if (!user) return null;
+    if (user.photoURL) return user.photoURL;
 
-  const handleGoogleSignIn = () => {
-    signInWithPopup(auth, googleProvider)
-      .then((res) => {
-        toast.success("Signed In Successfully 🥳", {
-          position: "top-center",
-          autoClose: 3000,
-          hideProgressBar: false,
-          closeOnClick: true,
-          pauseOnHover: true,
-          draggable: true,
-          progress: undefined,
-          className: "toast-message",
-        });
-        handleModalClose();
-      })
-      .catch((err) => {
-        toast.error(errorMapping[err.code] || "Some Error Occured", {
-          position: "top-center",
-          autoClose: 3000,
-          hideProgressBar: false,
-          closeOnClick: true,
-          pauseOnHover: true,
-          draggable: true,
-          progress: undefined,
-          className: "toast-message",
-        });
-        return;
-      });
+    // Fallback: Generate an initial-based avatar using ui-avatars
+    const nameStr = user.displayName || user.email?.split("@")[0] || "User";
+    const bgColor = theme.typeBoxText.replace("#", "");
+    const color = theme.background.replace("#", "");
+    return `https://ui-avatars.com/api/?name=${nameStr}&background=${bgColor}&color=${color}&bold=true&size=128`;
   };
 
   return (
-    <div>
-      <div className="user-and-logout">
-        <Tooltip title={"Account"}>
-          <span>
-            <AccountCircleIcon
-              onClick={handleModalOpen}
-              style={{
-                transform: "scale(1.5)",
-                cursor: "pointer",
-                color: theme.typeBoxText,
-              }}
-            />
-          </span>
-        </Tooltip>
+    <div className="user-and-logout">
+      <Tooltip title={"Account"}>
+        <span>
+          <Avatar
+            src={getProfileImage()}
+            imgProps={{ referrerPolicy: "no-referrer" }}
+            onClick={handleProfileClick}
+            sx={{
+              cursor: "pointer",
+              color: theme.background,
+              backgroundColor: theme.typeBoxText,
+              width: "45px",
+              height: "45px",
+              marginRight: "0.5rem",
+              border: `2px solid ${theme.typeBoxText}`,
+              transition: "all 0.3s ease",
+              "&:hover": {
+                transform: "scale(1.1)",
+                boxShadow: `0 0 15px ${theme.typeBoxText}40`,
+              },
+            }}
+          />
+        </span>
+      </Tooltip>
 
-        {user && (
-          <span>
-            <Tooltip title={"Logout"}>
-              <LogoutIcon
-                onClick={logout}
-                style={{
-                  color: theme.typeBoxText,
-                  transform: "scale(1.5)",
-                  cursor: "pointer",
-                  marginLeft: "0.7rem",
-                }}
-              />
-            </Tooltip>
-          </span>
-        )}
-      </div>
-      <Modal open={open} onClose={handleModalClose} className="modal">
-        <div className="modal-content">
-          <AppBar position="static" className="appBar">
-            <Tabs
-              value={value}
-              onChange={handleValueCahange}
-              variant="fullWidth"
-            >
-              <Tab
-                label="login"
-                className="tab"
-                style={{ color: theme.textColor }}
-              ></Tab>
-              <Tab
-                label="signup"
-                className="tab"
-                style={{ color: theme.textColor }}
-              ></Tab>
-            </Tabs>
-          </AppBar>
-          {value === 0 && <LoginForm handleModalClose={handleModalClose} />}
-          {value === 1 && <SignUpForm handleModalClose={handleModalClose} />}
-          <Box>
-            <span>- OR -</span>
-            <GoogleButton
-              type="light"
-              onClick={handleGoogleSignIn}
-              className="google-btn"
+      {user && (
+        <span>
+          <Tooltip title={"Logout"}>
+            <div
+              onClick={logout}
               style={{
-                color: "black",
-                fontWeight: "600",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                width: "45px",
+                height: "45px",
+                borderRadius: "50%",
+                cursor: "pointer",
+                background: "rgba(255,0,0,0.1)",
+                color: theme.typeBoxText,
+                transition: "all 0.3s ease",
               }}
-            />
-          </Box>
-        </div>
-      </Modal>
+              className="logout-btn-hover"
+            >
+              <LogoutIcon style={{ transform: "scale(1.2)" }} />
+            </div>
+          </Tooltip>
+        </span>
+      )}
     </div>
   );
 };
